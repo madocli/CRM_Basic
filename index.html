@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NexCRM — Business Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* ─── Reset & Base ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:       #0F1117;
+  --surface:  #1A1D2E;
+  --surface2: #222639;
+  --border:   #2E3250;
+  --accent:   #6C63FF;
+  --accent2:  #A78BFA;
+  --green:    #10B981;
+  --red:      #EF4444;
+  --orange:   #F59E0B;
+  --blue:     #3B82F6;
+  --pink:     #EC4899;
+  --text:     #E2E8F0;
+  --muted:    #94A3B8;
+  --sidebar:  220px;
+  --radius:   12px;
+}
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px; overflow: hidden; }
+
+/* ─── Layout ────────────────────────────────────────────── */
+.app { display: flex; height: 100vh; }
+
+/* ─── Sidebar ───────────────────────────────────────────── */
+.sidebar {
+  width: var(--sidebar); min-width: var(--sidebar);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 0; overflow: hidden;
+  transition: width .25s ease;
+}
+.sidebar-logo {
+  display: flex; align-items: center; gap: 10px;
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-icon {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 800; color: #fff; flex-shrink: 0;
+}
+.logo-text { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
+.logo-text span { color: var(--accent2); }
+
+.nav-section { padding: 14px 12px 4px; }
+.nav-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 1px;
+  color: var(--muted); text-transform: uppercase;
+  padding: 0 8px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 8px;
+  cursor: pointer; color: var(--muted);
+  font-weight: 500; font-size: 13.5px;
+  transition: all .18s; position: relative;
+  margin-bottom: 2px;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: rgba(108,99,255,.18); color: var(--accent2); }
+.nav-item.active .nav-icon { color: var(--accent); }
+.nav-icon { font-size: 17px; width: 20px; text-align: center; }
+.nav-badge {
+  margin-left: auto; background: var(--accent);
+  color: #fff; font-size: 10px; font-weight: 700;
+  padding: 1px 6px; border-radius: 20px;
+}
+.nav-badge.red { background: var(--red); }
+
+.sidebar-footer {
+  margin-top: auto; padding: 16px 12px;
+  border-top: 1px solid var(--border);
+}
+.user-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 8px;
+  cursor: pointer; transition: background .18s;
+}
+.user-card:hover { background: var(--surface2); }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--pink));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px; flex-shrink: 0;
+}
+.user-info { min-width: 0; }
+.user-name { font-weight: 600; font-size: 13px; }
+.user-role { font-size: 11px; color: var(--muted); }
+.user-menu { margin-left: auto; color: var(--muted); font-size: 16px; }
+
+/* ─── Main Area ─────────────────────────────────────────── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+.topbar {
+  height: 60px; min-height: 60px;
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.topbar-title { font-size: 17px; font-weight: 700; flex: 1; }
+.topbar-search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 12px; width: 240px;
+  color: var(--muted); font-size: 13px;
+}
+.topbar-search input {
+  background: none; border: none; outline: none;
+  color: var(--text); font-size: 13px; width: 100%;
+}
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: var(--muted); transition: all .18s; position: relative;
+}
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+.notif-dot {
+  position: absolute; top: 6px; right: 6px;
+  width: 7px; height: 7px; background: var(--red);
+  border-radius: 50%; border: 2px solid var(--surface);
+}
+
+.content { flex: 1; overflow-y: auto; padding: 28px; }
+
+/* ─── Tab Panels ────────────────────────────────────────── */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ─── Dashboard ─────────────────────────────────────────── */
+.page-header { margin-bottom: 24px; }
+.page-header h1 { font-size: 22px; font-weight: 700; }
+.page-header p { color: var(--muted); font-size: 13px; margin-top: 3px; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  position: relative; overflow: hidden; cursor: default;
+  transition: border-color .18s, transform .18s;
+}
+.kpi-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.kpi-card::after {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+}
+.kpi-card.kpi-purple::after { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.kpi-card.kpi-green::after  { background: linear-gradient(90deg, var(--green), #34D399); }
+.kpi-card.kpi-blue::after   { background: linear-gradient(90deg, var(--blue), #60A5FA); }
+.kpi-card.kpi-orange::after { background: linear-gradient(90deg, var(--orange), #FCD34D); }
+.kpi-label { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 10px; }
+.kpi-value { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+.kpi-sub { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 12px; }
+.kpi-up { color: var(--green); } .kpi-down { color: var(--red); }
+.kpi-icon { position: absolute; right: 16px; top: 16px; font-size: 28px; opacity: .15; }
+
+.grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+}
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.card-title { font-size: 14px; font-weight: 600; }
+.card-action { font-size: 12px; color: var(--accent); cursor: pointer; font-weight: 500; }
+
+/* Activity feed */
+.activity-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.activity-item:last-child { border-bottom: none; }
+.activity-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.activity-text { font-size: 13px; line-height: 1.5; flex: 1; }
+.activity-text strong { color: var(--text); }
+.activity-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+
+/* Mini bar chart */
+.mini-chart { display: flex; align-items: flex-end; gap: 6px; height: 60px; padding-top: 8px; }
+.bar { flex: 1; border-radius: 4px 4px 0 0; transition: opacity .18s; cursor: pointer; }
+.bar:hover { opacity: .8; }
+
+/* Pipeline */
+.pipeline-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.pipeline-row:last-child { border-bottom: none; }
+.pipeline-stage { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; min-width: 90px; text-align: center; }
+.stage-new      { background: rgba(59,130,246,.18); color: #60A5FA; }
+.stage-contact  { background: rgba(245,158,11,.18); color: #FCD34D; }
+.stage-proposal { background: rgba(168,85,247,.18); color: var(--accent2); }
+.stage-won      { background: rgba(16,185,129,.18); color: #34D399; }
+.stage-lost     { background: rgba(239,68,68,.18); color: #FCA5A5; }
+.pipeline-name  { flex: 1; font-size: 13px; font-weight: 500; }
+.pipeline-value { font-size: 13px; font-weight: 600; color: var(--green); }
+
+/* Progress bar */
+.progress-wrap { margin-bottom: 14px; }
+.progress-top  { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+.progress-bar  { height: 6px; background: var(--surface2); border-radius: 20px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 20px; transition: width .6s ease; }
+
+/* ─── Tables ────────────────────────────────────────────── */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+td { padding: 12px 12px; font-size: 13px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,.02); }
+.td-avatar { display: flex; align-items: center; gap: 10px; }
+.td-avatar .av { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+
+/* Status pills */
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.pill-green  { background: rgba(16,185,129,.15); color: #34D399; }
+.pill-blue   { background: rgba(59,130,246,.15);  color: #60A5FA; }
+.pill-orange { background: rgba(245,158,11,.15);  color: #FCD34D; }
+.pill-red    { background: rgba(239,68,68,.15);   color: #FCA5A5; }
+.pill-purple { background: rgba(108,99,255,.15);  color: var(--accent2); }
+.pill-gray   { background: rgba(148,163,184,.12); color: var(--muted); }
+.pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+/* ─── Buttons ───────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 16px; border-radius: 8px; border: none;
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #5A52E0; transform: translateY(-1px); }
+.btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-sm { padding: 5px 11px; font-size: 12px; }
+.btn-danger { background: rgba(239,68,68,.15); color: var(--red); border: 1px solid rgba(239,68,68,.3); }
+.btn-danger:hover { background: var(--red); color: #fff; }
+
+/* ─── Forms ─────────────────────────────────────────────── */
+.form-grid   { display: grid; gap: 16px; }
+.form-grid-2 { grid-template-columns: 1fr 1fr; }
+.form-group  { display: flex; flex-direction: column; gap: 6px; }
+.form-label  { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.form-input, .form-select, .form-textarea {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 9px 12px;
+  color: var(--text); font-size: 13px; font-family: inherit;
+  outline: none; transition: border-color .18s; width: 100%;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-select option { background: var(--surface2); }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.toggle-row:last-child { border-bottom: none; }
+.toggle-info .toggle-name { font-size: 13px; font-weight: 500; }
+.toggle-info .toggle-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.toggle { width: 40px; height: 22px; background: var(--surface2); border-radius: 20px; cursor: pointer; position: relative; transition: background .2s; border: 1px solid var(--border); flex-shrink: 0; }
+.toggle.on { background: var(--accent); border-color: var(--accent); }
+.toggle::after { content: ''; width: 16px; height: 16px; background: #fff; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: left .2s; }
+.toggle.on::after { left: 20px; }
+
+/* ─── Tabs inside sections ──────────────────────────────── */
+.inner-tabs { display: flex; gap: 4px; margin-bottom: 20px; background: var(--surface2); border-radius: 10px; padding: 4px; width: fit-content; }
+.inner-tab { padding: 7px 16px; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted); transition: all .18s; }
+.inner-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+
+/* ─── Social Cards ──────────────────────────────────────── */
+.social-platform-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.platform-header { display: flex; align-items: center; gap: 12px; }
+.platform-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.platform-icon.ig { background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+.platform-icon.fb { background: #1877F2; }
+.platform-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pstat { background: var(--surface2); border-radius: 8px; padding: 10px 14px; }
+.pstat-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+.pstat-value { font-size: 18px; font-weight: 700; }
+.post-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.post-item:last-child { border-bottom: none; }
+.post-thumb { width: 48px; height: 48px; border-radius: 8px; background: var(--surface2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.post-meta { flex: 1; min-width: 0; }
+.post-caption { font-size: 13px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.post-stats-row { display: flex; gap: 12px; margin-top: 4px; font-size: 11px; color: var(--muted); }
+.post-date { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+
+/* ─── Lead Pipeline Kanban ──────────────────────────────── */
+.kanban { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
+.kanban-col { min-width: 220px; width: 220px; flex-shrink: 0; }
+.kanban-col-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.kanban-col-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; }
+.kanban-count { background: var(--surface2); border-radius: 20px; padding: 1px 8px; font-size: 11px; font-weight: 600; }
+.kanban-cards { display: flex; flex-direction: column; gap: 8px; min-height: 80px; }
+.lead-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px; cursor: pointer;
+  transition: border-color .18s, transform .18s;
+}
+.lead-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.lead-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.lead-source { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.lead-source-icon { font-size: 14px; }
+.lead-value { font-size: 12px; font-weight: 600; color: var(--green); }
+.lead-date { font-size: 11px; color: var(--muted); float: right; }
+
+/* ─── Products Grid ─────────────────────────────────────── */
+.product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.product-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  transition: border-color .18s, transform .18s;
+}
+.product-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.product-thumb {
+  height: 120px; display: flex; align-items: center; justify-content: center;
+  font-size: 48px;
+}
+.product-body { padding: 14px; }
+.product-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.product-desc { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+.product-footer { display: flex; align-items: center; justify-content: space-between; }
+.product-price { font-size: 16px; font-weight: 700; color: var(--accent2); }
+.product-sales { font-size: 11px; color: var(--muted); }
+
+/* ─── Settings ──────────────────────────────────────────── */
+.settings-layout { display: grid; grid-template-columns: 200px 1fr; gap: 24px; }
+.settings-nav-item { padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted); transition: all .18s; margin-bottom: 2px; display: flex; align-items: center; gap: 8px; }
+.settings-nav-item:hover  { background: var(--surface2); color: var(--text); }
+.settings-nav-item.active { background: rgba(108,99,255,.18); color: var(--accent2); }
+.settings-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; }
+.settings-section-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.settings-section-desc  { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* ─── Subscription Plans ────────────────────────────────── */
+.plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.plan-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; position: relative;
+  transition: border-color .18s;
+}
+.plan-card.featured {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(108,99,255,.08), rgba(167,139,250,.04));
+}
+.plan-badge {
+  position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: #fff;
+  font-size: 10px; font-weight: 700; padding: 3px 12px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: .6px;
+}
+.plan-name  { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.plan-price { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 4px; }
+.plan-price span { font-size: 14px; font-weight: 400; color: var(--muted); }
+.plan-desc  { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+.plan-features { list-style: none; margin-bottom: 20px; }
+.plan-features li { font-size: 13px; padding: 5px 0; display: flex; align-items: center; gap: 8px; }
+.plan-features li::before { content: '✓'; color: var(--green); font-weight: 700; }
+
+/* ─── Notification / Alert ──────────────────────────────── */
+.alert { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; }
+.alert-info    { background: rgba(59,130,246,.1);  border: 1px solid rgba(59,130,246,.25); }
+.alert-success { background: rgba(16,185,129,.1);  border: 1px solid rgba(16,185,129,.25); }
+.alert-warning { background: rgba(245,158,11,.1);  border: 1px solid rgba(245,158,11,.25); }
+.alert-icon    { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+
+/* ─── Scrollbar ─────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 20px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* ─── Responsive ────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-2   { grid-template-columns: 1fr; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">N</div>
+    <div class="logo-text">Nex<span>CRM</span></div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item active" onclick="switchTab('dashboard',this)">
+      <span class="nav-icon">⊞</span> Dashboard
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Customers</div>
+    <div class="nav-item" onclick="switchTab('leads',this)">
+      <span class="nav-icon">⚡</span> Leads
+      <span class="nav-badge red">12</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('clients',this)">
+      <span class="nav-icon">👥</span> Clients
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Commerce</div>
+    <div class="nav-item" onclick="switchTab('subscriptions',this)">
+      <span class="nav-icon">♻️</span> Subscriptions
+    </div>
+    <div class="nav-item" onclick="switchTab('products',this)">
+      <span class="nav-icon">📦</span> Digital Products
+    </div>
+    <div class="nav-item" onclick="switchTab('orders',this)">
+      <span class="nav-icon">🛒</span> Orders
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Growth</div>
+    <div class="nav-item" onclick="switchTab('social',this)">
+      <span class="nav-icon">📲</span> Social Media
+      <span class="nav-badge">5</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('campaigns',this)">
+      <span class="nav-icon">📣</span> Campaigns
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Account</div>
+    <div class="nav-item" onclick="switchTab('settings',this)">
+      <span class="nav-icon">⚙️</span> Settings
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">M</div>
+      <div class="user-info">
+        <div class="user-name">Maria D.</div>
+        <div class="user-role">Admin · Pro Plan</div>
+      </div>
+      <div class="user-menu">⋯</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-search">
+      <span>🔍</span>
+      <input type="text" placeholder="Search clients, leads, products…" />
+    </div>
+    <div class="topbar-actions">
+      <div class="icon-btn" title="Notifications">🔔<span class="notif-dot"></span></div>
+      <div class="icon-btn" title="Help">❓</div>
+      <button class="btn btn-primary btn-sm" id="topbar-cta" onclick="handleCTA()">＋ New Lead</button>
+    </div>
+  </header>
+
+  <div class="content" id="content-area">
+
+    <!-- ══════════ DASHBOARD ══════════ -->
+    <div class="tab-panel active" id="tab-dashboard">
+      <div class="page-header">
+        <h1>Welcome back, Maria 👋</h1>
+        <p>Here's what's happening with your business today · Monday, June 23, 2026</p>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-purple">
+          <div class="kpi-label">Total Revenue</div>
+          <div class="kpi-value">$48,290</div>
+          <div class="kpi-sub"><span class="kpi-up">↑ 12.4%</span><span style="color:var(--muted)">vs last month</span></div>
+          <div class="kpi-icon">💰</div>
+        </div>
+        <div class="kpi-card kpi-green">
+          <div class="kpi-label">Active Clients</div>
+          <div class="kpi-value">284</div>
+          <div class="kpi-sub"><span class="kpi-up">↑ 8 new</span><span style="color:var(--muted)">this week</span></div>
+          <div class="kpi-icon">👥</div>
+        </div>
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-label">Open Leads</div>
+          <div class="kpi-value">47</div>
+          <div class="kpi-sub"><span class="kpi-up">↑ 5</span><span style="color:var(--muted)">from social today</span></div>
+          <div class="kpi-icon">⚡</div>
+        </div>
+        <div class="kpi-card kpi-orange">
+          <div class="kpi-label">Subscriptions</div>
+          <div class="kpi-value">136</div>
+          <div class="kpi-sub"><span class="kpi-down">↓ 3</span><span style="color:var(--muted)">churned this week</span></div>
+          <div class="kpi-icon">♻️</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Revenue — Last 7 Days</span>
+            <span class="card-action">View full report →</span>
+          </div>
+          <div class="mini-chart" style="height:80px">
+            <div class="bar" style="height:45%;background:linear-gradient(var(--accent),var(--accent2));opacity:.6" title="Mon $4.1k"></div>
+            <div class="bar" style="height:60%;background:linear-gradient(var(--accent),var(--accent2));opacity:.7" title="Tue $5.5k"></div>
+            <div class="bar" style="height:50%;background:linear-gradient(var(--accent),var(--accent2));opacity:.75" title="Wed $4.6k"></div>
+            <div class="bar" style="height:80%;background:linear-gradient(var(--accent),var(--accent2));opacity:.85" title="Thu $7.3k"></div>
+            <div class="bar" style="height:65%;background:linear-gradient(var(--accent),var(--accent2));opacity:.9" title="Fri $5.9k"></div>
+            <div class="bar" style="height:90%;background:linear-gradient(var(--accent),var(--accent2))" title="Sat $8.2k"></div>
+            <div class="bar" style="height:75%;background:linear-gradient(var(--accent),var(--accent2));opacity:.95" title="Sun $6.8k"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:8px">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Lead Sources</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-top"><span>Instagram</span><span style="color:var(--pink);font-weight:600">42%</span></div><div class="progress-bar"><div class="progress-fill" style="width:42%;background:var(--pink)"></div></div></div>
+          <div class="progress-wrap"><div class="progress-top"><span>Facebook</span><span style="color:var(--blue);font-weight:600">28%</span></div><div class="progress-bar"><div class="progress-fill" style="width:28%;background:var(--blue)"></div></div></div>
+          <div class="progress-wrap"><div class="progress-top"><span>Direct</span><span style="color:var(--accent2);font-weight:600">18%</span></div><div class="progress-bar"><div class="progress-fill" style="width:18%;background:var(--accent)"></div></div></div>
+          <div class="progress-wrap"><div class="progress-top"><span>Referral</span><span style="color:var(--green);font-weight:600">12%</span></div><div class="progress-bar"><div class="progress-fill" style="width:12%;background:var(--green)"></div></div></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Pipeline -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Active Pipeline</span>
+            <span class="card-action" onclick="switchTab('leads',document.querySelector('[onclick*=leads]'))">See all →</span>
+          </div>
+          <div class="pipeline-row"><span class="pipeline-stage stage-proposal">Proposal</span><span class="pipeline-name">Coffe Shop Branding Pack</span><span class="pipeline-value">$2,400</span></div>
+          <div class="pipeline-row"><span class="pipeline-stage stage-contact">Contacted</span><span class="pipeline-name">E-comm Launch Package</span><span class="pipeline-value">$4,800</span></div>
+          <div class="pipeline-row"><span class="pipeline-stage stage-new">New Lead</span><span class="pipeline-name">Social Strategy — IG DM</span><span class="pipeline-value">$1,200</span></div>
+          <div class="pipeline-row"><span class="pipeline-stage stage-won">Won ✓</span><span class="pipeline-name">SEO Retainer · 6mo</span><span class="pipeline-value">$6,000</span></div>
+          <div class="pipeline-row"><span class="pipeline-stage stage-new">New Lead</span><span class="pipeline-name">Newsletter Setup · FB Lead</span><span class="pipeline-value">$800</span></div>
+        </div>
+
+        <!-- Activity -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Activity</span></div>
+          <div class="activity-item"><div class="activity-dot" style="background:var(--pink)"></div><div class="activity-text"><strong>New lead</strong> from Instagram DM — Sara T. interested in Social Pack</div><div class="activity-time">4m ago</div></div>
+          <div class="activity-item"><div class="activity-dot" style="background:var(--green)"></div><div class="activity-text"><strong>Payment received</strong> from Carlos M. — Pro Plan $149/mo</div><div class="activity-time">1h ago</div></div>
+          <div class="activity-item"><div class="activity-dot" style="background:var(--blue)"></div><div class="activity-text"><strong>New lead</strong> from Facebook ad — James K. downloaded free template</div><div class="activity-time">2h ago</div></div>
+          <div class="activity-item"><div class="activity-dot" style="background:var(--accent)"></div><div class="activity-text"><strong>Subscription upgraded</strong> — Lia F. moved to Agency Plan</div><div class="activity-time">5h ago</div></div>
+          <div class="activity-item"><div class="activity-dot" style="background:var(--orange)"></div><div class="activity-text"><strong>Post scheduled</strong> — "Summer drop" goes live on Instagram at 6pm</div><div class="activity-time">6h ago</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ LEADS ══════════ -->
+    <div class="tab-panel" id="tab-leads">
+      <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div><h1>Lead Pipeline</h1><p>Manage and convert leads from all channels</p></div>
+        <button class="btn btn-primary" onclick="showToast('New lead form coming soon!')">＋ Add Lead</button>
+      </div>
+
+      <div class="alert alert-info"><span class="alert-icon">💡</span><span><strong>5 new leads</strong> captured from Instagram and Facebook in the last 24h. <span style="color:var(--accent2);cursor:pointer">Assign now →</span></span></div>
+
+      <!-- Kanban -->
+      <div class="kanban">
+        <div class="kanban-col">
+          <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--blue)">New Leads</span><span class="kanban-count">5</span></div>
+          <div class="kanban-cards">
+            <div class="lead-card"><div class="lead-name">Sara Torres</div><div class="lead-source"><span class="lead-source-icon">📸</span> Instagram DM</div><div><span class="lead-value">$1,200</span><span class="lead-date">Today</span></div></div>
+            <div class="lead-card"><div class="lead-name">James Klein</div><div class="lead-source"><span class="lead-source-icon">📘</span> Facebook Ad</div><div><span class="lead-value">$800</span><span class="lead-date">Today</span></div></div>
+            <div class="lead-card"><div class="lead-name">Ana Ribeiro</div><div class="lead-source"><span class="lead-source-icon">📸</span> IG Story Reply</div><div><span class="lead-value">$2,000</span><span class="lead-date">Yesterday</span></div></div>
+            <div class="lead-card"><div class="lead-name">Tom Haas</div><div class="lead-source"><span class="lead-source-icon">📘</span> FB Lead Form</div><div><span class="lead-value">$600</span><span class="lead-date">Yesterday</span></div></div>
+            <div class="lead-card"><div class="lead-name">Camille Roy</div><div class="lead-source"><span class="lead-source-icon">🌐</span> Direct / Organic</div><div><span class="lead-value">$3,400</span><span class="lead-date">Jun 21</span></div></div>
+          </div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--orange)">Contacted</span><span class="kanban-count">3</span></div>
+          <div class="kanban-cards">
+            <div class="lead-card"><div class="lead-name">E-Comm Launch</div><div class="lead-source"><span class="lead-source-icon">📸</span> Instagram</div><div><span class="lead-value">$4,800</span><span class="lead-date">Jun 20</span></div></div>
+            <div class="lead-card"><div class="lead-name">Mark Singh</div><div class="lead-source"><span class="lead-source-icon">📘</span> Facebook Page DM</div><div><span class="lead-value">$1,500</span><span class="lead-date">Jun 19</span></div></div>
+            <div class="lead-card"><div class="lead-name">Nour Khalid</div><div class="lead-source"><span class="lead-source-icon">📸</span> IG Reel Comment</div><div><span class="lead-value">$900</span><span class="lead-date">Jun 18</span></div></div>
+          </div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--accent2)">Proposal Sent</span><span class="kanban-count">2</span></div>
+          <div class="kanban-cards">
+            <div class="lead-card"><div class="lead-name">Coffee Branding</div><div class="lead-source"><span class="lead-source-icon">🌐</span> Referral</div><div><span class="lead-value">$2,400</span><span class="lead-date">Jun 17</span></div></div>
+            <div class="lead-card"><div class="lead-name">Larissa Wong</div><div class="lead-source"><span class="lead-source-icon">📸</span> Instagram</div><div><span class="lead-value">$1,800</span><span class="lead-date">Jun 16</span></div></div>
+          </div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--green)">Won ✓</span><span class="kanban-count">4</span></div>
+          <div class="kanban-cards">
+            <div class="lead-card"><div class="lead-name">SEO Retainer 6mo</div><div class="lead-source"><span class="lead-source-icon">🌐</span> Direct</div><div><span class="lead-value">$6,000</span><span class="lead-date">Jun 15</span></div></div>
+            <div class="lead-card"><div class="lead-name">Social Pack — Lia F.</div><div class="lead-source"><span class="lead-source-icon">📸</span> Instagram</div><div><span class="lead-value">$3,600</span><span class="lead-date">Jun 12</span></div></div>
+            <div class="lead-card"><div class="lead-name">Brand Kit — Pedro</div><div class="lead-source"><span class="lead-source-icon">📘</span> Facebook</div><div><span class="lead-value">$1,200</span><span class="lead-date">Jun 10</span></div></div>
+            <div class="lead-card"><div class="lead-name">Monthly Retainer</div><div class="lead-source"><span class="lead-source-icon">🌐</span> Referral</div><div><span class="lead-value">$2,000</span><span class="lead-date">Jun 8</span></div></div>
+          </div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-header"><span class="kanban-col-title" style="color:var(--red)">Lost</span><span class="kanban-count">2</span></div>
+          <div class="kanban-cards">
+            <div class="lead-card" style="opacity:.6"><div class="lead-name">Website Redesign</div><div class="lead-source"><span class="lead-source-icon">🌐</span> Direct</div><div><span class="lead-value" style="color:var(--muted)">$5,000</span><span class="lead-date">Jun 9</span></div></div>
+            <div class="lead-card" style="opacity:.6"><div class="lead-name">Video Editing</div><div class="lead-source"><span class="lead-source-icon">📸</span> Instagram</div><div><span class="lead-value" style="color:var(--muted)">$700</span><span class="lead-date">Jun 5</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ CLIENTS ══════════ -->
+    <div class="tab-panel" id="tab-clients">
+      <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div><h1>Clients</h1><p>284 active clients · 12 pending onboarding</p></div>
+        <button class="btn btn-primary">＋ Add Client</button>
+      </div>
+      <div class="card">
+        <div class="card-header" style="margin-bottom:12px">
+          <span class="card-title">All Clients</span>
+          <div style="display:flex;gap:8px">
+            <select class="form-select" style="width:140px;padding:6px 10px">
+              <option>All Plans</option><option>Pro</option><option>Agency</option><option>Starter</option>
+            </select>
+            <select class="form-select" style="width:130px;padding:6px 10px">
+              <option>All Status</option><option>Active</option><option>Pending</option><option>Paused</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Client</th><th>Plan</th><th>Revenue</th><th>Since</th><th>Status</th><th>Source</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><div class="td-avatar"><div class="av" style="background:linear-gradient(135deg,#6C63FF,#A78BFA)">C</div>Carlos M.</div></td><td>Pro · $149/mo</td><td style="color:var(--green);font-weight:600">$1,788</td><td>Jan 2026</td><td><span class="pill pill-green">Active</span></td><td><span style="font-size:13px">📸 Instagram</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+            <tr><td><div class="td-avatar"><div class="av" style="background:linear-gradient(135deg,#EC4899,#F59E0B)">L</div>Lia Ferreira</div></td><td>Agency · $399/mo</td><td style="color:var(--green);font-weight:600">$2,394</td><td>Mar 2026</td><td><span class="pill pill-green">Active</span></td><td><span style="font-size:13px">📘 Facebook</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+            <tr><td><div class="td-avatar"><div class="av" style="background:linear-gradient(135deg,#10B981,#3B82F6)">P</div>Pedro Alves</div></td><td>Starter · $49/mo</td><td style="color:var(--green);font-weight:600">$294</td><td>May 2026</td><td><span class="pill pill-orange">Pending</span></td><td><span style="font-size:13px">📸 Instagram</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+            <tr><td><div class="td-avatar"><div class="av" style="background:linear-gradient(135deg,#F59E0B,#EF4444)">N</div>Nour Khalid</div></td><td>Pro · $149/mo</td><td style="color:var(--green);font-weight:600">$447</td><td>May 2026</td><td><span class="pill pill-green">Active</span></td><td><span style="font-size:13px">📸 IG Reel</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+            <tr><td><div class="td-avatar"><div class="av" style="background:linear-gradient(135deg,#8B5CF6,#EC4899)">A</div>Ana Ribeiro</div></td><td>Agency · $399/mo</td><td style="color:var(--green);font-weight:600">$1,197</td><td>Feb 2026</td><td><span class="pill pill-green">Active</span></td><td><span style="font-size:13px">🌐 Referral</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+            <tr><td><div class="td-avatar"><div class="av" style="background:linear-gradient(135deg,#3B82F6,#10B981)">M</div>Mark Singh</div></td><td>Pro · $149/mo</td><td style="color:var(--muted);font-weight:600">$149</td><td>Jun 2026</td><td><span class="pill pill-blue">Trial</span></td><td><span style="font-size:13px">📘 FB Lead Form</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════════ SUBSCRIPTIONS ══════════ -->
+    <div class="tab-panel" id="tab-subscriptions">
+      <div class="page-header"><h1>Subscriptions</h1><p>Manage plans, billing, and recurring revenue</p></div>
+
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px">
+        <div class="kpi-card kpi-green"><div class="kpi-label">MRR</div><div class="kpi-value">$18,640</div><div class="kpi-sub"><span class="kpi-up">↑ 9.2%</span><span style="color:var(--muted)">this month</span></div><div class="kpi-icon">💵</div></div>
+        <div class="kpi-card kpi-purple"><div class="kpi-label">Active Subs</div><div class="kpi-value">136</div><div class="kpi-sub"><span class="kpi-up">↑ 11 new</span><span style="color:var(--muted)">this month</span></div><div class="kpi-icon">♻️</div></div>
+        <div class="kpi-card kpi-blue"><div class="kpi-label">Churn Rate</div><div class="kpi-value">2.2%</div><div class="kpi-sub"><span class="kpi-down">↑ 0.3%</span><span style="color:var(--muted)">vs last month</span></div><div class="kpi-icon">📉</div></div>
+      </div>
+
+      <div class="plans-grid" style="margin-bottom:24px">
+        <div class="plan-card">
+          <div class="plan-name">Starter</div>
+          <div class="plan-price">$49<span>/mo</span></div>
+          <div class="plan-desc">Perfect for solopreneurs getting started</div>
+          <ul class="plan-features">
+            <li>Up to 50 clients</li><li>1 social account</li><li>3 digital products</li><li>Basic analytics</li><li>Email support</li>
+          </ul>
+          <button class="btn btn-outline" style="width:100%">32 subscribers</button>
+        </div>
+        <div class="plan-card featured">
+          <div class="plan-badge">Most Popular</div>
+          <div class="plan-name">Pro</div>
+          <div class="plan-price">$149<span>/mo</span></div>
+          <div class="plan-desc">For growing service businesses</div>
+          <ul class="plan-features">
+            <li>Unlimited clients</li><li>5 social accounts</li><li>Unlimited products</li><li>Advanced analytics</li><li>Priority support</li><li>Lead automation</li>
+          </ul>
+          <button class="btn btn-primary" style="width:100%">87 subscribers</button>
+        </div>
+        <div class="plan-card">
+          <div class="plan-name">Agency</div>
+          <div class="plan-price">$399<span>/mo</span></div>
+          <div class="plan-desc">For agencies managing multiple brands</div>
+          <ul class="plan-features">
+            <li>Multi-workspace</li><li>Unlimited social accounts</li><li>White-label portal</li><li>API access</li><li>Dedicated account manager</li><li>Custom integrations</li>
+          </ul>
+          <button class="btn btn-outline" style="width:100%">17 subscribers</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Recent Subscription Events</span></div>
+        <table>
+          <thead><tr><th>Client</th><th>Event</th><th>Plan</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Carlos M.</td><td>Renewal</td><td>Pro</td><td>$149</td><td>Jun 22</td><td><span class="pill pill-green">Paid</span></td></tr>
+            <tr><td>Lia Ferreira</td><td>Upgrade</td><td>Agency</td><td>$399</td><td>Jun 20</td><td><span class="pill pill-green">Paid</span></td></tr>
+            <tr><td>David Ng</td><td>Cancellation</td><td>Pro</td><td>—</td><td>Jun 19</td><td><span class="pill pill-red">Churned</span></td></tr>
+            <tr><td>Ana Ribeiro</td><td>New</td><td>Agency</td><td>$399</td><td>Jun 18</td><td><span class="pill pill-green">Paid</span></td></tr>
+            <tr><td>Pedro Alves</td><td>Trial Start</td><td>Starter</td><td>$0</td><td>Jun 17</td><td><span class="pill pill-blue">Trial</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════════ DIGITAL PRODUCTS ══════════ -->
+    <div class="tab-panel" id="tab-products">
+      <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div><h1>Digital Products</h1><p>Templates, guides, tools, and downloadable assets</p></div>
+        <button class="btn btn-primary" onclick="showToast('Product upload coming soon!')">＋ Add Product</button>
+      </div>
+      <div class="product-grid">
+        <div class="product-card">
+          <div class="product-thumb" style="background:linear-gradient(135deg,rgba(108,99,255,.2),rgba(167,139,250,.1))">📋</div>
+          <div class="product-body">
+            <div class="product-name">Social Media Content Kit</div>
+            <div class="product-desc">60 Canva templates for Instagram, Stories, and Reels. Plug-and-play for brands.</div>
+            <div class="product-footer"><span class="product-price">$37</span><span class="product-sales">📦 412 sold</span></div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-thumb" style="background:linear-gradient(135deg,rgba(16,185,129,.2),rgba(52,211,153,.1))">📘</div>
+          <div class="product-body">
+            <div class="product-name">E-Commerce Launch Guide</div>
+            <div class="product-desc">Step-by-step PDF guide to launch your first online store from zero to first sale.</div>
+            <div class="product-footer"><span class="product-price">$27</span><span class="product-sales">📦 289 sold</span></div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-thumb" style="background:linear-gradient(135deg,rgba(236,72,153,.2),rgba(245,158,11,.1))">🎨</div>
+          <div class="product-body">
+            <div class="product-name">Brand Identity Workbook</div>
+            <div class="product-desc">Interactive Notion template + PDF to build your brand voice, palette, and logo brief.</div>
+            <div class="product-footer"><span class="product-price">$47</span><span class="product-sales">📦 174 sold</span></div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-thumb" style="background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(96,165,250,.1))">📊</div>
+          <div class="product-body">
+            <div class="product-name">Lead Magnet Swipe File</div>
+            <div class="product-desc">50 proven lead magnet ideas + copy templates that convert cold traffic into subscribers.</div>
+            <div class="product-footer"><span class="product-price">$19</span><span class="product-sales">📦 531 sold</span></div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-thumb" style="background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(252,211,77,.1))">🎓</div>
+          <div class="product-body">
+            <div class="product-name">Mini Course: IG Ads for Services</div>
+            <div class="product-desc">4-module video course on running profitable Instagram ads for service businesses.</div>
+            <div class="product-footer"><span class="product-price">$97</span><span class="product-sales">📦 98 sold</span></div>
+          </div>
+        </div>
+        <div class="product-card" style="border-style:dashed;opacity:.5;cursor:pointer" onclick="showToast('Add new product!')">
+          <div class="product-thumb" style="background:transparent;font-size:36px">＋</div>
+          <div class="product-body">
+            <div class="product-name" style="color:var(--muted)">Add New Product</div>
+            <div class="product-desc">Upload a PDF, ZIP, video link, or Notion template.</div>
+            <div class="product-footer"><span class="product-price" style="color:var(--muted)">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ ORDERS ══════════ -->
+    <div class="tab-panel" id="tab-orders">
+      <div class="page-header"><h1>Orders</h1><p>All transactions across subscriptions and digital products</p></div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Recent Orders</span>
+          <div style="display:flex;gap:8px">
+            <select class="form-select" style="width:130px;padding:6px 10px"><option>All Types</option><option>Subscription</option><option>Digital Product</option></select>
+            <button class="btn btn-outline btn-sm">Export CSV</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Customer</th><th>Product</th><th>Amount</th><th>Type</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td style="color:var(--muted)">#1047</td><td>Sara Torres</td><td>Social Media Content Kit</td><td>$37</td><td>Digital</td><td>Jun 23</td><td><span class="pill pill-green">Completed</span></td></tr>
+            <tr><td style="color:var(--muted)">#1046</td><td>Carlos M.</td><td>Pro Plan · Renewal</td><td>$149</td><td>Subscription</td><td>Jun 22</td><td><span class="pill pill-green">Completed</span></td></tr>
+            <tr><td style="color:var(--muted)">#1045</td><td>James Klein</td><td>Lead Magnet Swipe File</td><td>$19</td><td>Digital</td><td>Jun 22</td><td><span class="pill pill-green">Completed</span></td></tr>
+            <tr><td style="color:var(--muted)">#1044</td><td>Lia Ferreira</td><td>Agency Plan · Upgrade</td><td>$399</td><td>Subscription</td><td>Jun 20</td><td><span class="pill pill-green">Completed</span></td></tr>
+            <tr><td style="color:var(--muted)">#1043</td><td>Nour Khalid</td><td>Mini Course: IG Ads</td><td>$97</td><td>Digital</td><td>Jun 20</td><td><span class="pill pill-orange">Processing</span></td></tr>
+            <tr><td style="color:var(--muted)">#1042</td><td>Tom Haas</td><td>Brand Identity Workbook</td><td>$47</td><td>Digital</td><td>Jun 19</td><td><span class="pill pill-green">Completed</span></td></tr>
+            <tr><td style="color:var(--muted)">#1041</td><td>David Ng</td><td>Pro Plan · Renewal</td><td>$149</td><td>Subscription</td><td>Jun 19</td><td><span class="pill pill-red">Failed</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════════ SOCIAL MEDIA ══════════ -->
+    <div class="tab-panel" id="tab-social">
+      <div class="page-header"><h1>Social Media</h1><p>Manage posts, monitor engagement, and capture leads from Instagram &amp; Facebook</p></div>
+
+      <div class="alert alert-success"><span class="alert-icon">✅</span><span><strong>5 new leads</strong> auto-imported from Instagram DMs and Facebook Lead Forms in the last 24h. <span style="color:var(--accent2);cursor:pointer" onclick="switchTab('leads',document.querySelectorAll('.nav-item')[1])">View in pipeline →</span></span></div>
+
+      <div class="inner-tabs" id="social-tabs">
+        <div class="inner-tab active" onclick="switchInner('social','overview',this)">Overview</div>
+        <div class="inner-tab" onclick="switchInner('social','schedule',this)">Scheduled Posts</div>
+        <div class="inner-tab" onclick="switchInner('social','inbox',this)">Inbox / DMs</div>
+        <div class="inner-tab" onclick="switchInner('social','leads-capture',this)">Lead Capture</div>
+      </div>
+
+      <!-- Overview sub-tab -->
+      <div id="social-overview">
+        <div class="grid-2">
+          <div class="social-platform-card">
+            <div class="platform-header">
+              <div class="platform-icon ig">📸</div>
+              <div><div style="font-weight:700;font-size:15px">Instagram</div><div style="color:var(--muted);font-size:12px">@nexcrm.studio</div></div>
+              <span class="pill pill-green" style="margin-left:auto">Connected</span>
+            </div>
+            <div class="platform-stats">
+              <div class="pstat"><div class="pstat-label">Followers</div><div class="pstat-value">12.4K</div></div>
+              <div class="pstat"><div class="pstat-label">Reach (7d)</div><div class="pstat-value">48.2K</div></div>
+              <div class="pstat"><div class="pstat-label">Engagement</div><div class="pstat-value">4.8%</div></div>
+              <div class="pstat"><div class="pstat-label">Leads (7d)</div><div class="pstat-value" style="color:var(--pink)">23</div></div>
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px">RECENT POSTS</div>
+              <div class="post-item"><div class="post-thumb">🌅</div><div class="post-meta"><div class="post-caption">"How we helped 3 brands go from 0 to 10K in 90 days 🚀"</div><div class="post-stats-row"><span>❤️ 284</span><span>💬 47</span><span>🔁 89</span></div></div><div class="post-date">Today</div></div>
+              <div class="post-item"><div class="post-thumb">💡</div><div class="post-meta"><div class="post-caption">"Stop posting without a strategy. Here's our free framework…"</div><div class="post-stats-row"><span>❤️ 512</span><span>💬 91</span><span>🔁 203</span></div></div><div class="post-date">Jun 21</div></div>
+            </div>
+          </div>
+          <div class="social-platform-card">
+            <div class="platform-header">
+              <div class="platform-icon fb">📘</div>
+              <div><div style="font-weight:700;font-size:15px">Facebook</div><div style="color:var(--muted);font-size:12px">NexCRM Studio</div></div>
+              <span class="pill pill-green" style="margin-left:auto">Connected</span>
+            </div>
+            <div class="platform-stats">
+              <div class="pstat"><div class="pstat-label">Page Likes</div><div class="pstat-value">8.1K</div></div>
+              <div class="pstat"><div class="pstat-label">Reach (7d)</div><div class="pstat-value">31.7K</div></div>
+              <div class="pstat"><div class="pstat-label">Ad Spend</div><div class="pstat-value">$420</div></div>
+              <div class="pstat"><div class="pstat-label">Leads (7d)</div><div class="pstat-value" style="color:var(--blue)">14</div></div>
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px">RECENT POSTS</div>
+              <div class="post-item"><div class="post-thumb">📢</div><div class="post-meta"><div class="post-caption">"Free Webinar: Grow your service biz with social selling"</div><div class="post-stats-row"><span>👍 198</span><span>💬 34</span><span>🔗 67</span></div></div><div class="post-date">Jun 22</div></div>
+              <div class="post-item"><div class="post-thumb">🎯</div><div class="post-meta"><div class="post-caption">"Download our Lead Magnet Swipe File — 50 ideas inside"</div><div class="post-stats-row"><span>👍 312</span><span>💬 58</span><span>🔗 145</span></div></div><div class="post-date">Jun 20</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schedule sub-tab -->
+      <div id="social-schedule" style="display:none">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:16px">
+          <button class="btn btn-primary" onclick="showToast('Compose post coming soon!')">＋ Schedule Post</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Caption Preview</th><th>Platform</th><th>Scheduled For</th><th>Type</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>"Summer drop coming… are you ready? 🌊"</td><td>📸 Instagram</td><td>Today at 6:00 PM</td><td>Reel</td><td><span class="pill pill-orange">Pending</span></td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+              <tr><td>"Client win: 400% ROI on a single funnel…"</td><td>📘 Facebook</td><td>Jun 24 at 10:00 AM</td><td>Post</td><td><span class="pill pill-blue">Scheduled</span></td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+              <tr><td>"Behind the scenes: how we build CRM pipelines"</td><td>📸 Instagram</td><td>Jun 25 at 8:00 PM</td><td>Story</td><td><span class="pill pill-blue">Scheduled</span></td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+              <tr><td>"Free resource inside 👉 Link in bio"</td><td>📸 Instagram + 📘 FB</td><td>Jun 26 at 12:00 PM</td><td>Feed Post</td><td><span class="pill pill-gray">Draft</span></td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Inbox sub-tab -->
+      <div id="social-inbox" style="display:none">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Unified Inbox — Instagram + Facebook</span><span class="pill pill-orange">5 unread</span></div>
+          <table>
+            <thead><tr><th>From</th><th>Platform</th><th>Message Preview</th><th>Time</th><th>Lead?</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><div class="td-avatar"><div class="av" style="background:linear-gradient(135deg,#f09433,#dc2743)">S</div>Sara T.</div></td><td>📸 IG DM</td><td>"Hi! I saw your post about social strategy, I'd love to…"</td><td>10m ago</td><td><span class="pill pill-green">Converted</span></td><td><button class="btn btn-primary btn-sm">View Lead</button></td></tr>
+              <tr><td><div class="td-avatar"><div class="av" style="background:#1877F2">J</div>James K.</div></td><td>📘 FB DM</td><td>"I downloaded the swipe file — do you also offer 1:1…"</td><td>1h ago</td><td><span class="pill pill-orange">Qualify</span></td><td><button class="btn btn-outline btn-sm" onclick="showToast('Lead created from DM!')">→ CRM</button></td></tr>
+              <tr><td><div class="td-avatar"><div class="av" style="background:linear-gradient(135deg,#f09433,#dc2743)">A</div>@artlvr99</div></td><td>📸 IG Comment</td><td>"What tool do you use for your content calendar? 👀"</td><td>3h ago</td><td><span class="pill pill-gray">None</span></td><td><button class="btn btn-outline btn-sm" onclick="showToast('Replied!')">Reply</button></td></tr>
+              <tr><td><div class="td-avatar"><div class="av" style="background:#1877F2">C</div>Camille R.</div></td><td>📘 FB Lead Form</td><td>Filled out "Free Strategy Call" lead form</td><td>5h ago</td><td><span class="pill pill-green">Converted</span></td><td><button class="btn btn-primary btn-sm">View Lead</button></td></tr>
+              <tr><td><div class="td-avatar"><div class="av" style="background:linear-gradient(135deg,#f09433,#bc1888)">N</div>Nour K.</div></td><td>📸 IG Reel</td><td>"This is gold 🔥 do you have a template for this?"</td><td>Yesterday</td><td><span class="pill pill-orange">Qualify</span></td><td><button class="btn btn-outline btn-sm" onclick="showToast('Lead created!')">→ CRM</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Lead Capture sub-tab -->
+      <div id="social-leads-capture" style="display:none">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header"><span class="card-title">IG DM Auto-Reply</span><span class="toggle on" onclick="this.classList.toggle('on')"></span></div>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px">When someone DMs a keyword, send a reply and create a lead automatically.</p>
+            <div class="form-group" style="margin-bottom:10px"><div class="form-label">Trigger Keyword</div><input class="form-input" value="INFO" /></div>
+            <div class="form-group"><div class="form-label">Auto-Reply Message</div><textarea class="form-textarea" style="min-height:60px">Hey! Thanks for reaching out 👋 I'll send you our services info right away. What's your best email?</textarea></div>
+            <button class="btn btn-primary btn-sm" style="margin-top:10px;width:100%" onclick="showToast('Saved!')">Save Rule</button>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">FB Lead Form Sync</span><span class="toggle on" onclick="this.classList.toggle('on')"></span></div>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Automatically import leads from Facebook Lead Ads into the CRM pipeline.</p>
+            <div class="form-group" style="margin-bottom:10px"><div class="form-label">Form Name</div><select class="form-select"><option>Free Strategy Call</option><option>Download Swipe File</option></select></div>
+            <div class="form-group"><div class="form-label">Map to Pipeline Stage</div><select class="form-select"><option>New Lead</option><option>Contacted</option></select></div>
+            <button class="btn btn-primary btn-sm" style="margin-top:10px;width:100%" onclick="showToast('Sync active!')">Activate Sync</button>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Story Reply Capture</span><span class="toggle" onclick="this.classList.toggle('on')"></span></div>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Capture leads when someone replies to your Instagram Stories. Qualify them with a quick DM flow.</p>
+            <div class="form-group" style="margin-bottom:10px"><div class="form-label">Story ID or Label</div><input class="form-input" placeholder="e.g. Summer Promo Story" /></div>
+            <div class="form-group"><div class="form-label">Qualification Question</div><input class="form-input" placeholder="e.g. What's your budget?" /></div>
+            <button class="btn btn-outline btn-sm" style="margin-top:10px;width:100%" onclick="showToast('Feature enabled!')">Enable</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ CAMPAIGNS ══════════ -->
+    <div class="tab-panel" id="tab-campaigns">
+      <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div><h1>Campaigns</h1><p>Email sequences, DM flows, and promotion campaigns</p></div>
+        <button class="btn btn-primary" onclick="showToast('Campaign builder coming soon!')">＋ New Campaign</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Campaign</th><th>Type</th><th>Audience</th><th>Sent</th><th>Open Rate</th><th>Conversions</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:600">Summer Product Drop</td><td>Email</td><td>All Pro clients</td><td>87</td><td style="color:var(--green)">48%</td><td>12</td><td><span class="pill pill-green">Active</span></td></tr>
+            <tr><td style="font-weight:600">IG Lead Nurture Seq.</td><td>DM Flow</td><td>IG new leads</td><td>34</td><td style="color:var(--green)">62%</td><td>8</td><td><span class="pill pill-green">Active</span></td></tr>
+            <tr><td style="font-weight:600">Free Webinar Invite</td><td>Email + FB</td><td>Prospects</td><td>210</td><td style="color:var(--orange)">31%</td><td>27</td><td><span class="pill pill-blue">Scheduled</span></td></tr>
+            <tr><td style="font-weight:600">Churn Recovery</td><td>Email</td><td>Cancelled clients</td><td>15</td><td style="color:var(--green)">53%</td><td>3</td><td><span class="pill pill-orange">Paused</span></td></tr>
+            <tr><td style="font-weight:600">Black Friday 2026</td><td>Email</td><td>All subscribers</td><td>—</td><td>—</td><td>—</td><td><span class="pill pill-gray">Draft</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════════ SETTINGS ══════════ -->
+    <div class="tab-panel" id="tab-settings">
+      <div class="page-header"><h1>Settings</h1><p>Manage your account, integrations, and preferences</p></div>
+      <div class="settings-layout">
+        <!-- Settings nav -->
+        <div>
+          <div class="settings-nav-item active" onclick="switchSettings('profile',this)">👤 Profile</div>
+          <div class="settings-nav-item" onclick="switchSettings('business',this)">🏢 Business</div>
+          <div class="settings-nav-item" onclick="switchSettings('billing',this)">💳 Billing</div>
+          <div class="settings-nav-item" onclick="switchSettings('integrations',this)">🔗 Integrations</div>
+          <div class="settings-nav-item" onclick="switchSettings('notifications',this)">🔔 Notifications</div>
+          <div class="settings-nav-item" onclick="switchSettings('security',this)">🔒 Security</div>
+        </div>
+        <!-- Settings panels -->
+        <div>
+          <!-- Profile -->
+          <div id="settings-profile">
+            <div class="settings-section">
+              <div class="settings-section-title">Personal Information</div>
+              <div class="settings-section-desc">Update your name, email, and profile photo.</div>
+              <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+                <div class="avatar" style="width:64px;height:64px;font-size:24px">M</div>
+                <button class="btn btn-outline btn-sm" onclick="showToast('Upload photo coming soon!')">Change Photo</button>
+              </div>
+              <div class="form-grid form-grid-2">
+                <div class="form-group"><div class="form-label">First Name</div><input class="form-input" value="Maria" /></div>
+                <div class="form-group"><div class="form-label">Last Name</div><input class="form-input" value="Donet" /></div>
+                <div class="form-group"><div class="form-label">Email</div><input class="form-input" value="maria.donet@gmail.com" /></div>
+                <div class="form-group"><div class="form-label">Phone</div><input class="form-input" placeholder="+1 (555) 000-0000" /></div>
+              </div>
+              <div class="form-group" style="margin-top:16px"><div class="form-label">Bio / Tagline</div><textarea class="form-textarea" placeholder="Short bio visible to your clients…"></textarea></div>
+              <div class="divider"></div>
+              <button class="btn btn-primary" onclick="showToast('Profile saved!')">Save Changes</button>
+            </div>
+          </div>
+          <!-- Business -->
+          <div id="settings-business" style="display:none">
+            <div class="settings-section">
+              <div class="settings-section-title">Business Details</div>
+              <div class="settings-section-desc">This information appears on invoices and client-facing pages.</div>
+              <div class="form-grid form-grid-2">
+                <div class="form-group"><div class="form-label">Business Name</div><input class="form-input" value="NexCRM Studio" /></div>
+                <div class="form-group"><div class="form-label">Industry</div><select class="form-select"><option>Marketing Agency</option><option>Freelancer</option><option>E-Commerce</option><option>Coaching</option></select></div>
+                <div class="form-group"><div class="form-label">Website</div><input class="form-input" placeholder="https://yoursite.com" /></div>
+                <div class="form-group"><div class="form-label">Time Zone</div><select class="form-select"><option>UTC-5 (EST)</option><option>UTC-8 (PST)</option><option>UTC+0 (GMT)</option><option>UTC+1 (CET)</option></select></div>
+                <div class="form-group"><div class="form-label">Currency</div><select class="form-select"><option>USD ($)</option><option>EUR (€)</option><option>BRL (R$)</option><option>GBP (£)</option></select></div>
+                <div class="form-group"><div class="form-label">VAT / Tax ID</div><input class="form-input" placeholder="Optional" /></div>
+              </div>
+              <div class="divider"></div>
+              <button class="btn btn-primary" onclick="showToast('Business details saved!')">Save Changes</button>
+            </div>
+          </div>
+          <!-- Billing -->
+          <div id="settings-billing" style="display:none">
+            <div class="settings-section">
+              <div class="settings-section-title">Current Plan</div>
+              <div class="settings-section-desc">You are on the Pro plan · $149/month · renews Jul 22, 2026.</div>
+              <div style="display:flex;gap:10px">
+                <button class="btn btn-primary" onclick="showToast('Upgrade flow coming soon!')">Upgrade to Agency</button>
+                <button class="btn btn-outline" onclick="showToast('Billing portal loading…')">Manage Billing</button>
+              </div>
+            </div>
+            <div class="settings-section">
+              <div class="settings-section-title">Payment Method</div>
+              <div class="settings-section-desc">Visa ending in 4242 · expires 09/27</div>
+              <button class="btn btn-outline btn-sm" onclick="showToast('Update card coming soon!')">Update Card</button>
+            </div>
+          </div>
+          <!-- Integrations -->
+          <div id="settings-integrations" style="display:none">
+            <div class="settings-section">
+              <div class="settings-section-title">Connected Apps</div>
+              <div class="settings-section-desc">Manage all integrations and API connections.</div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">📸 Instagram Business</div><div class="toggle-desc">DMs, lead capture, post scheduling</div></div><span class="pill pill-green">Connected</span></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">📘 Facebook Pages + Ads</div><div class="toggle-desc">Lead forms, page DMs, ad leads</div></div><span class="pill pill-green">Connected</span></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">📧 Mailchimp</div><div class="toggle-desc">Sync client list to email sequences</div></div><button class="btn btn-outline btn-sm" onclick="showToast('Connecting…')">Connect</button></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">💳 Stripe</div><div class="toggle-desc">Subscriptions, payments, invoices</div></div><span class="pill pill-green">Connected</span></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">📅 Calendly</div><div class="toggle-desc">Auto-book discovery calls from leads</div></div><button class="btn btn-outline btn-sm" onclick="showToast('Connecting…')">Connect</button></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">🤖 Zapier / Make</div><div class="toggle-desc">Custom automations via webhook</div></div><button class="btn btn-outline btn-sm" onclick="showToast('API key copied!')">Get Webhook URL</button></div>
+            </div>
+          </div>
+          <!-- Notifications -->
+          <div id="settings-notifications" style="display:none">
+            <div class="settings-section">
+              <div class="settings-section-title">Notification Preferences</div>
+              <div class="settings-section-desc">Choose when and how you receive alerts.</div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">New lead from social media</div><div class="toggle-desc">Instant push + email when a lead enters the pipeline</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">New subscription / payment</div><div class="toggle-desc">Alert when a client subscribes or renews</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Churn alert</div><div class="toggle-desc">Notify when a client cancels or downgrades</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Product purchase</div><div class="toggle-desc">Alert for each digital product sold</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Scheduled post published</div><div class="toggle-desc">Confirmation when a social post goes live</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Weekly summary email</div><div class="toggle-desc">Revenue, leads, and growth digest every Monday</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+            </div>
+          </div>
+          <!-- Security -->
+          <div id="settings-security" style="display:none">
+            <div class="settings-section">
+              <div class="settings-section-title">Password</div>
+              <div class="settings-section-desc">Last changed 45 days ago.</div>
+              <div class="form-grid" style="max-width:400px">
+                <div class="form-group"><div class="form-label">Current Password</div><input class="form-input" type="password" /></div>
+                <div class="form-group"><div class="form-label">New Password</div><input class="form-input" type="password" /></div>
+                <div class="form-group"><div class="form-label">Confirm New Password</div><input class="form-input" type="password" /></div>
+              </div>
+              <button class="btn btn-primary" style="margin-top:12px" onclick="showToast('Password updated!')">Update Password</button>
+            </div>
+            <div class="settings-section">
+              <div class="settings-section-title">Two-Factor Authentication</div>
+              <div class="settings-section-desc">Add an extra layer of security to your account.</div>
+              <div class="toggle-row" style="padding:0">
+                <div class="toggle-info"><div class="toggle-name">Enable 2FA via Authenticator App</div></div>
+                <div class="toggle" onclick="this.classList.toggle('on');showToast('2FA setup flow loading…')"></div>
+              </div>
+            </div>
+            <div class="settings-section">
+              <div class="settings-section-title" style="color:var(--red)">Danger Zone</div>
+              <div class="settings-section-desc">Irreversible actions — proceed with caution.</div>
+              <button class="btn btn-danger" onclick="showToast('Are you sure? This cannot be undone.')">Delete Account</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ─── Toast ──────────────────────────────────────────── -->
+<div id="toast" style="position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 20px;font-size:13px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,.4);transition:transform .3s ease,opacity .3s ease;opacity:0;pointer-events:none;z-index:9999;white-space:nowrap"></div>
+
+<script>
+const tabTitles = {
+  dashboard:'Dashboard', leads:'Leads', clients:'Clients',
+  subscriptions:'Subscriptions', products:'Digital Products',
+  orders:'Orders', social:'Social Media', campaigns:'Campaigns', settings:'Settings'
+};
+const tabCTAs = {
+  dashboard:'＋ New Lead', leads:'＋ Add Lead', clients:'＋ Add Client',
+  subscriptions:'＋ New Plan', products:'＋ Add Product',
+  orders:'Export CSV', social:'＋ Schedule Post', campaigns:'＋ New Campaign', settings:null
+};
+
+function switchTab(id, el) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('topbar-title').textContent = tabTitles[id] || id;
+  const cta = document.getElementById('topbar-cta');
+  if (tabCTAs[id]) { cta.textContent = tabCTAs[id]; cta.style.display=''; }
+  else cta.style.display='none';
+}
+
+function switchInner(section, sub, el) {
+  const prefix = section + '-';
+  const parent = document.getElementById('tab-' + section);
+  parent.querySelectorAll('[id^="' + prefix + '"]').forEach(p => p.style.display = 'none');
+  document.getElementById(prefix + sub).style.display = '';
+  document.querySelectorAll('#social-tabs .inner-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+function switchSettings(panel, el) {
+  document.querySelectorAll('[id^="settings-"]').forEach(p => p.style.display = 'none');
+  document.getElementById('settings-' + panel).style.display = '';
+  document.querySelectorAll('.settings-nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+function handleCTA() {
+  const active = document.querySelector('.tab-panel.active');
+  showToast(active ? 'Opening creation form for ' + active.id.replace('tab-','') + '…' : 'Action triggered!');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.opacity = '1';
+  t.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    t.style.opacity = '0';
+    t.style.transform = 'translateX(-50%) translateY(80px)';
+  }, 2800);
+}
+
+// Animate progress bars on load
+window.addEventListener('load', () => {
+  document.querySelectorAll('.progress-fill').forEach(b => {
+    const w = b.style.width; b.style.width = '0';
+    setTimeout(() => b.style.width = w, 200);
+  });
+});
+</script>
+</body>
+</html>
