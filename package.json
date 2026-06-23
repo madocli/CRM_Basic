@@ -1,0 +1,15 @@
+{
+  "name": "nexcrm",
+  "version": "1.0.0",
+  "description": "NexCRM — Modern CRM with social media lead capture and digital products",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
